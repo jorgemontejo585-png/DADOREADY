@@ -1,5 +1,6 @@
 import React from 'react';
 import { useStore } from '../context/StoreContext';
+import { getProductSizes } from '../utils/sizes';
 
 interface HomeProps {
   navigate: (route: string, params?: Record<string, any>) => void;
@@ -79,6 +80,9 @@ export const Home: React.FC<HomeProps> = ({ navigate }) => {
                 <span className="badge-new">NUEVO</span>
                 <div className="hero-card-name">{p.nombre}</div>
                 <div className="hero-card-price">${formatPrice(p.precio)}</div>
+                <div style={{ color: '#9ca3af', fontSize: '11px', marginTop: '4px' }}>
+                  Tallas: {getProductSizes(p).join(', ')}
+                </div>
               </div>
             ))
           ) : (

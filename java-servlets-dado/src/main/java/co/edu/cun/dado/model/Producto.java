@@ -8,6 +8,7 @@ public class Producto implements Serializable {
     private String descripcion;
     private double precio;
     private int stock;
+    private String tallas;
     private String imagen;
     private int idCategoria;
     private String nombreCategoria;
@@ -67,6 +68,14 @@ public class Producto implements Serializable {
 
     public void setStock(int stock) {
         this.stock = stock;
+    }
+
+    public String getTallas() {
+        return tallas;
+    }
+
+    public void setTallas(String tallas) {
+        this.tallas = tallas;
     }
 
     public String getImagen() {

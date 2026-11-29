@@ -57,6 +57,7 @@ export const Cart: React.FC<CartProps> = ({ navigate }) => {
             <thead>
               <tr>
                 <th>Producto</th>
+                <th>Talla</th>
                 <th>Precio</th>
                 <th>Cantidad</th>
                 <th>Subtotal</th>
@@ -88,6 +89,11 @@ export const Cart: React.FC<CartProps> = ({ navigate }) => {
                           {product.nombre}
                         </span>
                       </div>
+                    </td>
+                    <td>
+                      <span className="badge-new" style={{ marginBottom: 0 }}>
+                        {item.talla || (product.tallas && product.tallas[0]) || 'Única'}
+                      </span>
                     </td>
                     <td>${formatPrice(product.precio)}</td>
                     <td>

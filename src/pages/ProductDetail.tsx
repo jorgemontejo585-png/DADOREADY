@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useStore } from '../context/StoreContext';
+import { getProductSizes } from '../utils/sizes';
 
 interface ProductDetailProps {
   productId: number;
@@ -12,6 +13,8 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ productId, navigat
   const [localMessage, setLocalMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
 
   const producto = products.find((p) => p.id_producto === productId);
+  const availableSizes = producto ? getProductSizes(producto) : ['S', 'M', 'L', 'XL'];
+  const [selectedSize, setSelectedSize] = useState<string>(availableSizes[0]);
 
   if (!producto) {
     return (
@@ -31,9 +34,11 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ productId, navigat
     return new Intl.NumberFormat('es-CO').format(price);
   };
 
+  const activeSize = availableSizes.includes(selectedSize) ? selectedSize : availableSizes[0];
+
   const handleAddToCart = (e: React.FormEvent) => {
     e.preventDefault();
-    const result = addToCart(producto.id_producto, quantity);
+    const result = addToCart(producto.id_producto, quantity, activeSize);
     if (result.success) {
       setLocalMessage({ text: result.message, type: 'success' });
     } else {
@@ -67,17 +72,51 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ productId, navigat
 
           <p className="description">{producto.descripcion}</p>
 
-          <p style={{ color: '#777', marginBottom: '10px' }}>
+          <p style={{ color: '#9ca3af', marginBottom: '10px' }}>
             Categoría: {categoryName}
           </p>
 
-          <p style={{ color: '#777', marginBottom: '25px' }}>
+          <p style={{ color: '#9ca3af', marginBottom: '10px' }}>
+            Tallas disponibles: {availableSizes.join(', ')}
+          </p>
+
+          <p style={{ color: '#9ca3af', marginBottom: '25px' }}>
             Stock disponible: {producto.stock}
           </p>
 
           {producto.stock > 0 ? (
             currentUser ? (
               <form onSubmit={handleAddToCart}>
+                <div className="form-group" style={{ marginBottom: '18px' }}>
+                  <label>Talla disponible</label>
+                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '6px' }}>
+                    {availableSizes.map((talla) => {
+                      const isSelected = activeSize === talla;
+                      return (
+                        <button
+                          key={talla}
+                          type="button"
+                          onClick={() => setSelectedSize(talla)}
+                          style={{
+                            minWidth: '46px',
+                            padding: '9px 14px',
+                            borderRadius: '6px',
+                            cursor: 'pointer',
+                            fontWeight: 700,
+                            fontSize: '13px',
+                            border: isSelected ? '1px solid #d4af37' : '1px solid rgba(255,255,255,0.14)',
+                            background: isSelected ? 'linear-gradient(135deg, #d4af37, #b89327)' : '#191c1f',
+                            color: isSelected ? '#0c0d0e' : '#f3f4f6',
+                            transition: 'all 0.15s ease',
+                          }}
+                        >
+                          {talla}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
                 <div className="form-group" style={{ maxWidth: '200px' }}>
                   <label htmlFor="cantidad">Cantidad</label>
                   <input
@@ -101,7 +140,7 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ productId, navigat
                     className="module-btn"
                     style={{ background: '#333', color: '#fff' }}
                     onClick={() => {
-                      addToCart(producto.id_producto, quantity);
+                      addToCart(producto.id_producto, quantity, activeSize);
                       navigate('cart');
                     }}
                   >

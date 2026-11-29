@@ -14,6 +14,7 @@ export const AdminAdd: React.FC<AdminAddProps> = ({ navigate }) => {
   const [stock, setStock] = useState('0');
   const [imagen, setImagen] = useState('');
   const [idCategoria, setIdCategoria] = useState<number>(categories[0]?.id_categoria || 1);
+  const [tallasText, setTallasText] = useState('S, M, L, XL');
   const [errorMsg, setErrorMsg] = useState('');
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -26,6 +27,11 @@ export const AdminAdd: React.FC<AdminAddProps> = ({ navigate }) => {
       return;
     }
 
+    const tallasList = tallasText
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+
     addProduct({
       nombre: nombre.trim(),
       descripcion: descripcion.trim(),
@@ -33,6 +39,7 @@ export const AdminAdd: React.FC<AdminAddProps> = ({ navigate }) => {
       stock: isNaN(stockNum) ? 0 : stockNum,
       imagen: imagen.trim() || 'https://picsum.photos/seed/' + encodeURIComponent(nombre.trim()) + '/600/700',
       id_categoria: idCategoria,
+      tallas: tallasList.length > 0 ? tallasList : ['Única'],
     });
 
     navigate('admin-products');
@@ -126,6 +133,38 @@ export const AdminAdd: React.FC<AdminAddProps> = ({ navigate }) => {
                 </option>
               ))}
             </select>
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="tallas">Tallas disponibles (separadas por coma)</label>
+            <input
+              type="text"
+              id="tallas"
+              name="tallas"
+              placeholder="S, M, L, XL"
+              value={tallasText}
+              onChange={(e) => setTallasText(e.target.value)}
+            />
+            <div style={{ display: 'flex', gap: '8px', marginTop: '8px', flexWrap: 'wrap' }}>
+              {['S, M, L, XL', '28, 30, 32, 34', 'Única'].map((preset) => (
+                <button
+                  key={preset}
+                  type="button"
+                  onClick={() => setTallasText(preset)}
+                  style={{
+                    fontSize: '11px',
+                    padding: '4px 8px',
+                    borderRadius: '4px',
+                    background: '#191c1f',
+                    color: '#d4af37',
+                    border: '1px solid rgba(212,175,55,0.3)',
+                    cursor: 'pointer',
+                  }}
+                >
+                  {preset}
+                </button>
+              ))}
+            </div>
           </div>
 
           <button type="submit" className="module-btn" style={{ width: '100%' }}>

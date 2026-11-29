@@ -67,16 +67,37 @@
         <div class="products-grid">
             <% if (productos != null && !productos.isEmpty()) {
                 for (Producto p : productos) { %>
+                <%
+                    String tallasRaw = p.getTallas();
+                    if (tallasRaw == null || tallasRaw.trim().isEmpty()) {
+                        tallasRaw = (p.getIdCategoria() == 3) ? "28, 30, 32, 34" : ((p.getIdCategoria() == 4) ? "Única" : "S, M, L, XL");
+                    }
+                    String[] tallasArr = tallasRaw.split(",");
+                %>
                 <div class="product-card">
                     <div class="product-name"><%= p.getNombre() %></div>
                     <p style="color:#777; font-size:12px; margin-bottom:10px;"><%= p.getDescripcion() %></p>
                     <div class="product-price">$<%= String.format("%,.0f", p.getPrecio()) %> COP</div>
+                    <div style="color:#c9a84c; font-size:12px; margin-bottom:6px;">
+                        Tallas: <%= tallasRaw %>
+                    </div>
                     <div class="product-stock">Stock disponible: <%= p.getStock() %></div>
                     
                     <!-- Formulario con Metodo POST para agregar al carrito -->
                     <form action="<%= request.getContextPath() %>/carrito" method="POST" style="margin-top:10px;">
                         <input type="hidden" name="id_producto" value="<%= p.getIdProducto() %>">
                         <input type="hidden" name="cantidad" value="1">
+                        <div style="margin-bottom:8px;">
+                            <label style="color:#9ca3af;font-size:12px;display:block;margin-bottom:4px;">Talla:</label>
+                            <select name="talla" style="width:100%;padding:7px 10px;background:#1e1e1e;color:#fff;border:1px solid #333;border-radius:4px;font-size:13px;">
+                                <% for (String t : tallasArr) {
+                                    String tClean = t.trim();
+                                    if (!tClean.isEmpty()) { %>
+                                    <option value="<%= tClean %>"><%= tClean %></option>
+                                <%  }
+                                } %>
+                            </select>
+                        </div>
                         <button type="submit" class="module-btn" style="width:100%;">Agregar al Carrito</button>
                     </form>
                 </div>

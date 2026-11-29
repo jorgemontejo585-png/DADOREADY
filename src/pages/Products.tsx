@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useStore } from '../context/StoreContext';
+import { getProductSizes } from '../utils/sizes';
 
 interface ProductsProps {
   navigate: (route: string, params?: Record<string, any>) => void;
@@ -98,9 +99,29 @@ export const Products: React.FC<ProductsProps> = ({ navigate, initialCategory = 
 
               <div className="product-price">${formatPrice(producto.precio)}</div>
 
-              <p style={{ color: '#777', fontSize: '12px', marginBottom: '6px' }}>
+              <p style={{ color: '#9ca3af', fontSize: '12px', marginBottom: '6px' }}>
                 Categoría: {getCategoryName(producto.id_categoria)}
               </p>
+
+              <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '8px', alignItems: 'center' }}>
+                <span style={{ color: '#9ca3af', fontSize: '12px' }}>Tallas:</span>
+                {getProductSizes(producto).map((t) => (
+                  <span
+                    key={t}
+                    style={{
+                      fontSize: '11px',
+                      padding: '2px 7px',
+                      borderRadius: '4px',
+                      background: 'rgba(212, 175, 55, 0.12)',
+                      color: '#f5d77f',
+                      border: '1px solid rgba(212, 175, 55, 0.28)',
+                      fontWeight: 600,
+                    }}
+                  >
+                    {t}
+                  </span>
+                ))}
+              </div>
 
               <div className="product-stock">Stock: {producto.stock}</div>
 

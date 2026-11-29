@@ -20,6 +20,7 @@ export interface Product {
   id_categoria: number;
   activo: number | boolean;
   categoria?: string;
+  tallas?: string[];
 }
 
 /**
@@ -29,6 +30,7 @@ export interface CartItem {
   id_carrito_detalle: number;
   id_producto: number;
   cantidad: number;
+  talla?: string;
 }
 
 /**
@@ -41,6 +43,7 @@ export interface OrderDetail {
   cantidad: number;
   precio_unitario: number;
   nombre: string;
+  talla?: string;
 }
 
 /**

@@ -74,6 +74,7 @@ export const Orders: React.FC<OrdersProps> = ({ navigate }) => {
               <thead>
                 <tr>
                   <th>Producto</th>
+                  <th>Talla</th>
                   <th>Cantidad</th>
                   <th>Precio unitario</th>
                 </tr>
@@ -82,6 +83,7 @@ export const Orders: React.FC<OrdersProps> = ({ navigate }) => {
                 {pedido.detalles.map((item, idx) => (
                   <tr key={idx}>
                     <td>{item.nombre}</td>
+                    <td>{item.talla || '—'}</td>
                     <td>{item.cantidad}</td>
                     <td>${formatPrice(item.precio_unitario)}</td>
                   </tr>

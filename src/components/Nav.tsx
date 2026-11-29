@@ -35,7 +35,7 @@ export const Nav: React.FC<NavProps> = ({ currentRoute, navigate, isAdmin = fals
 
         <div className="nav-actions">
           {currentUser && (
-            <span style={{ fontSize: '13px', color: '#333' }}>
+            <span style={{ fontSize: '13px', color: '#d1d5db' }}>
               Hola, {currentUser.nombre}
             </span>
           )}
@@ -149,7 +149,7 @@ export const Nav: React.FC<NavProps> = ({ currentRoute, navigate, isAdmin = fals
 
         {currentUser ? (
           <>
-            <span style={{ fontSize: '13px', color: '#333' }}>
+            <span style={{ fontSize: '13px', color: '#d1d5db' }}>
               Hola, {currentUser.nombre}
             </span>
             <a

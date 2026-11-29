@@ -43,7 +43,14 @@ public class CarritoServlet extends HttpServlet {
         String accion = request.getParameter("accion");
         if ("eliminar".equals(accion)) {
             int idProducto = Integer.parseInt(request.getParameter("id"));
-            carrito.removeIf(item -> item.getProducto().getIdProducto() == idProducto);
+            String tallaParam = request.getParameter("talla");
+            if (tallaParam != null && !tallaParam.trim().isEmpty()) {
+                String tallaBuscar = tallaParam.trim();
+                carrito.removeIf(item -> item.getProducto().getIdProducto() == idProducto
+                        && tallaBuscar.equalsIgnoreCase(item.getTalla() != null ? item.getTalla() : "Única"));
+            } else {
+                carrito.removeIf(item -> item.getProducto().getIdProducto() == idProducto);
+            }
             response.sendRedirect(request.getContextPath() + "/carrito");
             return;
         }
@@ -60,12 +67,26 @@ public class CarritoServlet extends HttpServlet {
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
 
+        request.setCharacterEncoding("UTF-8");
+
         int idProducto = Integer.parseInt(request.getParameter("id_producto"));
         int cantidad = Integer.parseInt(request.getParameter("cantidad"));
+        String talla = request.getParameter("talla");
 
         Producto producto = productoDAO.obtenerPorId(idProducto);
 
         if (producto != null) {
+            if (talla == null || talla.trim().isEmpty()) {
+                String tallasProd = producto.getTallas();
+                if (tallasProd != null && !tallasProd.trim().isEmpty()) {
+                    talla = tallasProd.split(",")[0].trim();
+                } else {
+                    talla = "Única";
+                }
+            } else {
+                talla = talla.trim();
+            }
+
             HttpSession session = request.getSession();
             List<ItemCarrito> carrito = (List<ItemCarrito>) session.getAttribute("carrito");
             if (carrito == null) {
@@ -75,7 +96,8 @@ public class CarritoServlet extends HttpServlet {
 
             boolean encontrado = false;
             for (ItemCarrito item : carrito) {
-                if (item.getProducto().getIdProducto() == idProducto) {
+                String itemTalla = item.getTalla() != null ? item.getTalla() : "Única";
+                if (item.getProducto().getIdProducto() == idProducto && itemTalla.equalsIgnoreCase(talla)) {
                     item.setCantidad(item.getCantidad() + cantidad);
                     encontrado = true;
                     break;
@@ -83,7 +105,7 @@ public class CarritoServlet extends HttpServlet {
             }
 
             if (!encontrado) {
-                carrito.add(new ItemCarrito(producto, cantidad));
+                carrito.add(new ItemCarrito(producto, cantidad, talla));
             }
         }
 

@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { Category, Product, CartItem, Order, User } from '../types';
-import { INITIAL_CATEGORIES, INITIAL_PRODUCTS, INITIAL_USERS, INITIAL_ORDERS } from '../data/initialData';
+import { INITIAL_CATEGORIES, INITIAL_PRODUCTS, INITIAL_USERS, INITIAL_ORDERS, getDefaultSizesByCategory } from '../data/initialData';
 
 interface StoreContextType {
   categories: Category[];
@@ -10,7 +10,7 @@ interface StoreContextType {
   currentUser: User | null;
   flashMessage: { text: string; type: 'success' | 'error' } | null;
   setFlashMessage: (msg: { text: string; type: 'success' | 'error' } | null) => void;
-  addToCart: (productId: number, quantity: number) => { success: boolean; message: string };
+  addToCart: (productId: number, quantity: number, talla?: string) => { success: boolean; message: string };
   updateCartItem: (cartDetailId: number, quantity: number) => void;
   removeCartItem: (cartDetailId: number) => void;
   clearCart: () => void;
@@ -34,7 +34,16 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const [products, setProducts] = useState<Product[]>(() => {
     const saved = localStorage.getItem('dado_products');
-    return saved ? JSON.parse(saved) : INITIAL_PRODUCTS;
+    if (!saved) return INITIAL_PRODUCTS;
+    try {
+      const parsed: Product[] = JSON.parse(saved);
+      return parsed.map((p) => ({
+        ...p,
+        tallas: p.tallas && p.tallas.length > 0 ? p.tallas : getDefaultSizesByCategory(p.id_categoria),
+      }));
+    } catch {
+      return INITIAL_PRODUCTS;
+    }
   });
 
   const [cart, setCart] = useState<CartItem[]>(() => {
@@ -90,7 +99,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   }, [currentUser]);
 
-  const addToCart = (productId: number, quantity: number) => {
+  const addToCart = (productId: number, quantity: number, talla?: string) => {
     const product = products.find((p) => p.id_producto === productId && (p.activo === 1 || p.activo === true));
     if (!product) {
       return { success: false, message: 'El producto ya no está disponible.' };
@@ -99,22 +108,31 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       return { success: false, message: 'Ese producto está agotado.' };
     }
 
+    const availableSizes = product.tallas && product.tallas.length > 0
+      ? product.tallas
+      : getDefaultSizesByCategory(product.id_categoria);
+    const selectedSize = talla && availableSizes.includes(talla) ? talla : availableSizes[0];
+
     const qty = Math.max(1, Math.min(quantity, product.stock));
 
     setCart((prevCart) => {
-      const existing = prevCart.find((item) => item.id_producto === productId);
+      const existing = prevCart.find(
+        (item) => item.id_producto === productId && (item.talla || availableSizes[0]) === selectedSize
+      );
       if (existing) {
         const nuevaCantidad = Math.min(existing.cantidad + qty, product.stock);
         return prevCart.map((item) =>
-          item.id_producto === productId ? { ...item, cantidad: nuevaCantidad } : item
+          item.id_carrito_detalle === existing.id_carrito_detalle
+            ? { ...item, cantidad: nuevaCantidad, talla: selectedSize }
+            : item
         );
       } else {
         const nextId = prevCart.length > 0 ? Math.max(...prevCart.map((i) => i.id_carrito_detalle)) + 1 : 1;
-        return [...prevCart, { id_carrito_detalle: nextId, id_producto: productId, cantidad: qty }];
+        return [...prevCart, { id_carrito_detalle: nextId, id_producto: productId, cantidad: qty, talla: selectedSize }];
       }
     });
 
-    const msg = `${product.nombre} se agregó al carrito.`;
+    const msg = `${product.nombre} (Talla ${selectedSize}) se agregó al carrito.`;
     setFlashMessage({ text: msg, type: 'success' });
     return { success: true, message: msg };
   };
@@ -146,10 +164,14 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       return { success: false, message: 'El carrito está vacío' };
     }
 
-    // Check stock
+    // Check stock aggregating quantities across sizes for the same product
+    const requestedByProduct: Record<number, number> = {};
     for (const item of cart) {
-      const p = products.find((prod) => prod.id_producto === item.id_producto);
-      if (!p || item.cantidad > p.stock) {
+      requestedByProduct[item.id_producto] = (requestedByProduct[item.id_producto] || 0) + item.cantidad;
+    }
+    for (const [prodIdStr, totalRequested] of Object.entries(requestedByProduct)) {
+      const p = products.find((prod) => prod.id_producto === Number(prodIdStr));
+      if (!p || totalRequested > p.stock) {
         return { success: false, message: 'Uno de los productos ya no tiene stock suficiente. Revisa tu carrito.' };
       }
     }
@@ -167,15 +189,16 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         cantidad: item.cantidad,
         precio_unitario: p.precio,
         nombre: p.nombre,
+        talla: item.talla || (p.tallas && p.tallas[0]) || 'Única',
       };
     });
 
     // Reduce stock
     setProducts((prev) =>
       prev.map((p) => {
-        const cartItem = cart.find((c) => c.id_producto === p.id_producto);
-        if (cartItem) {
-          return { ...p, stock: Math.max(0, p.stock - cartItem.cantidad) };
+        const totalQty = requestedByProduct[p.id_producto] || 0;
+        if (totalQty > 0) {
+          return { ...p, stock: Math.max(0, p.stock - totalQty) };
         }
         return p;
       })

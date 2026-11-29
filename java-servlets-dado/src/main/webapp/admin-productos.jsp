@@ -73,6 +73,11 @@
                 </div>
 
                 <div class="form-group" style="grid-column:span 2;">
+                    <label>Tallas disponibles (separadas por coma):</label>
+                    <input type="text" name="tallas" value="S, M, L, XL" placeholder="Ej: S, M, L, XL o 28, 30, 32, 34 o Única" required>
+                </div>
+
+                <div class="form-group" style="grid-column:span 2;">
                     <label>Descripción:</label>
                     <textarea name="descripcion" rows="2" placeholder="Detalles de tela, corte y diseño..." required></textarea>
                 </div>
@@ -96,6 +101,7 @@
                     <th>ID</th>
                     <th>Nombre</th>
                     <th>Categoría</th>
+                    <th>Tallas</th>
                     <th>Precio</th>
                     <th>Stock</th>
                     <th>Estado</th>
@@ -109,6 +115,7 @@
                         <td>#<%= p.getIdProducto() %></td>
                         <td><%= p.getNombre() %></td>
                         <td><%= p.getNombreCategoria() != null ? p.getNombreCategoria() : "—" %></td>
+                        <td><%= p.getTallas() != null ? p.getTallas() : "S, M, L, XL" %></td>
                         <td>$<%= String.format("%,.0f", p.getPrecio()) %></td>
                         <td><%= p.getStock() %></td>
                         <td><%= p.isActivo() ? "<span style='color:#256029;'>Activo</span>" : "<span style='color:#b71c1c;'>Inactivo</span>" %></td>

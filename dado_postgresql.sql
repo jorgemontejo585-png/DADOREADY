@@ -61,18 +61,19 @@ CREATE TABLE productos (
     descripcion TEXT,
     precio NUMERIC(10,2) NOT NULL,
     stock INTEGER NOT NULL,
+    tallas VARCHAR(100) NOT NULL DEFAULT 'S, M, L, XL',
     imagen VARCHAR(255),
     id_categoria INTEGER REFERENCES categorias(id_categoria) ON DELETE SET NULL,
     id_proveedor INTEGER REFERENCES proveedores(id_proveedor) ON DELETE SET NULL,
     activo BOOLEAN NOT NULL DEFAULT TRUE
 );
 
-INSERT INTO productos (id_producto, nombre, descripcion, precio, stock, imagen, id_categoria, id_proveedor, activo) VALUES
-(1, 'Camiseta Oversize Negra', 'Camiseta oversize 100% algodón, corte urbano.', 69900.00, 40, 'https://picsum.photos/seed/box1/600/700', 1, 1, TRUE),
-(2, 'Camiseta Grafiti Blanca', 'Estampado exclusivo inspirado en arte urbano.', 79900.00, 25, 'https://picsum.photos/seed/box2/600/700', 1, 1, TRUE),
-(3, 'Chaqueta Bomber Verde', 'Chaqueta bomber acolchada, resistente al viento.', 199900.00, 15, 'https://picsum.photos/seed/box3/600/700', 2, 2, TRUE),
-(4, 'Jean Cargo Gris', 'Jean cargo con bolsillos laterales, fit relajado.', 159900.00, 30, 'https://picsum.photos/seed/box4/600/700', 3, 2, TRUE),
-(5, 'Gorra Snapback Coral', 'Gorra ajustable con bordado 3D.', 59900.00, 48, 'https://picsum.photos/seed/box5/600/700', 4, 3, TRUE);
+INSERT INTO productos (id_producto, nombre, descripcion, precio, stock, tallas, imagen, id_categoria, id_proveedor, activo) VALUES
+(1, 'Camiseta Oversize Negra', 'Camiseta oversize 100% algodón, corte urbano.', 69900.00, 40, 'S, M, L, XL', 'https://picsum.photos/seed/box1/600/700', 1, 1, TRUE),
+(2, 'Camiseta Grafiti Blanca', 'Estampado exclusivo inspirado en arte urbano.', 79900.00, 25, 'S, M, L, XL', 'https://picsum.photos/seed/box2/600/700', 1, 1, TRUE),
+(3, 'Chaqueta Bomber Verde', 'Chaqueta bomber acolchada, resistente al viento.', 199900.00, 15, 'S, M, L, XL', 'https://picsum.photos/seed/box3/600/700', 2, 2, TRUE),
+(4, 'Jean Cargo Gris', 'Jean cargo con bolsillos laterales, fit relajado.', 159900.00, 30, '28, 30, 32, 34', 'https://picsum.photos/seed/box4/600/700', 3, 2, TRUE),
+(5, 'Gorra Snapback Coral', 'Gorra ajustable con bordado 3D.', 59900.00, 48, 'Única', 'https://picsum.photos/seed/box5/600/700', 4, 3, TRUE);
 
 SELECT setval('productos_id_producto_seq', (SELECT MAX(id_producto) FROM productos));
 
@@ -112,12 +113,13 @@ CREATE TABLE detalle_pedido (
     id_detalle SERIAL PRIMARY KEY,
     id_pedido INTEGER REFERENCES pedidos(id_pedido) ON DELETE CASCADE,
     id_producto INTEGER REFERENCES productos(id_producto),
+    talla VARCHAR(20) DEFAULT 'Única',
     cantidad INTEGER NOT NULL,
     precio_unitario NUMERIC(10,2) NOT NULL
 );
 
-INSERT INTO detalle_pedido (id_detalle, id_pedido, id_producto, cantidad, precio_unitario) VALUES
-(1, 1, 5, 2, 59900.00);
+INSERT INTO detalle_pedido (id_detalle, id_pedido, id_producto, talla, cantidad, precio_unitario) VALUES
+(1, 1, 5, 'Única', 2, 59900.00);
 
 SELECT setval('detalle_pedido_id_detalle_seq', (SELECT MAX(id_detalle) FROM detalle_pedido));
 

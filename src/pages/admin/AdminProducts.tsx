@@ -52,6 +52,7 @@ export const AdminProducts: React.FC<AdminProductsProps> = ({ navigate }) => {
             <th>ID</th>
             <th>Nombre</th>
             <th>Categoría</th>
+            <th>Tallas</th>
             <th>Precio</th>
             <th>Stock</th>
             <th>Estado</th>
@@ -79,6 +80,7 @@ export const AdminProducts: React.FC<AdminProductsProps> = ({ navigate }) => {
                     </div>
                   </td>
                   <td>{getCategoryName(p.id_categoria)}</td>
+                  <td>{(p.tallas && p.tallas.length > 0 ? p.tallas.join(', ') : '—')}</td>
                   <td>${formatPrice(p.precio)}</td>
                   <td>{p.stock}</td>
                   <td>
@@ -117,7 +119,7 @@ export const AdminProducts: React.FC<AdminProductsProps> = ({ navigate }) => {
             })
           ) : (
             <tr>
-              <td colSpan={7}>No hay productos registrados.</td>
+              <td colSpan={8}>No hay productos registrados.</td>
             </tr>
           )}
         </tbody>

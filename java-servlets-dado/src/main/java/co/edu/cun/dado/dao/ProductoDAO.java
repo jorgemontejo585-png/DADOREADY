@@ -9,6 +9,15 @@ import java.util.List;
 
 public class ProductoDAO {
 
+    private String resolveTallas(String tallas, int idCategoria) {
+        if (tallas != null && !tallas.trim().isEmpty()) {
+            return tallas.trim();
+        }
+        if (idCategoria == 3) return "28, 30, 32, 34";
+        if (idCategoria == 4) return "Única";
+        return "S, M, L, XL";
+    }
+
     public List<Producto> listarActivos() {
         List<Producto> lista = new ArrayList<>();
         Connection con = Conexion.getConexion();
@@ -31,6 +40,7 @@ public class ProductoDAO {
                 p.setStock(rs.getInt("stock"));
                 p.setImagen(rs.getString("imagen"));
                 p.setIdCategoria(rs.getInt("id_categoria"));
+                p.setTallas(resolveTallas(rs.getString("tallas"), p.getIdCategoria()));
                 p.setNombreCategoria(rs.getString("categoria"));
                 p.setIdProveedor(rs.getInt("id_proveedor"));
                 p.setNombreProveedor(rs.getString("proveedor"));
@@ -45,8 +55,11 @@ public class ProductoDAO {
 
     public List<Producto> listarPorCategoria(int idCategoria) {
         List<Producto> lista = new ArrayList<>();
+        Connection con = Conexion.getConexion();
+        if (con == null) return lista;
+
         String sql = "SELECT p.*, c.nombre AS categoria, pr.nombre_empresa AS proveedor FROM productos p LEFT JOIN categorias c ON p.id_categoria = c.id_categoria LEFT JOIN proveedores pr ON p.id_proveedor = pr.id_proveedor WHERE p.activo = TRUE AND p.id_categoria = ? ORDER BY p.id_producto DESC";
-        try (Connection con = Conexion.getConexion();
+        try (con;
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, idCategoria);
             try (ResultSet rs = ps.executeQuery()) {
@@ -59,6 +72,7 @@ public class ProductoDAO {
                     p.setStock(rs.getInt("stock"));
                     p.setImagen(rs.getString("imagen"));
                     p.setIdCategoria(rs.getInt("id_categoria"));
+                    p.setTallas(resolveTallas(rs.getString("tallas"), p.getIdCategoria()));
                     p.setNombreCategoria(rs.getString("categoria"));
                     p.setActivo(rs.getBoolean("activo"));
                     lista.add(p);
@@ -71,8 +85,11 @@ public class ProductoDAO {
     }
 
     public Producto obtenerPorId(int id) {
+        Connection con = Conexion.getConexion();
+        if (con == null) return null;
+
         String sql = "SELECT p.*, c.nombre AS categoria FROM productos p LEFT JOIN categorias c ON p.id_categoria = c.id_categoria WHERE p.id_producto = ?";
-        try (Connection con = Conexion.getConexion();
+        try (con;
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, id);
             try (ResultSet rs = ps.executeQuery()) {
@@ -85,6 +102,7 @@ public class ProductoDAO {
                     p.setStock(rs.getInt("stock"));
                     p.setImagen(rs.getString("imagen"));
                     p.setIdCategoria(rs.getInt("id_categoria"));
+                    p.setTallas(resolveTallas(rs.getString("tallas"), p.getIdCategoria()));
                     p.setNombreCategoria(rs.getString("categoria"));
                     p.setActivo(rs.getBoolean("activo"));
                     return p;
@@ -97,15 +115,19 @@ public class ProductoDAO {
     }
 
     public boolean insertar(Producto p) {
-        String sql = "INSERT INTO productos (nombre, descripcion, precio, stock, imagen, id_categoria, activo) VALUES (?, ?, ?, ?, ?, ?, 1)";
-        try (Connection con = Conexion.getConexion();
+        Connection con = Conexion.getConexion();
+        if (con == null) return false;
+
+        String sql = "INSERT INTO productos (nombre, descripcion, precio, stock, tallas, imagen, id_categoria, activo) VALUES (?, ?, ?, ?, ?, ?, ?, TRUE)";
+        try (con;
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, p.getNombre());
             ps.setString(2, p.getDescripcion());
             ps.setDouble(3, p.getPrecio());
             ps.setInt(4, p.getStock());
-            ps.setString(5, p.getImagen());
-            ps.setInt(6, p.getIdCategoria());
+            ps.setString(5, resolveTallas(p.getTallas(), p.getIdCategoria()));
+            ps.setString(6, p.getImagen());
+            ps.setInt(7, p.getIdCategoria());
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
             System.err.println("Error en ProductoDAO.insertar: " + e.getMessage());
@@ -114,16 +136,20 @@ public class ProductoDAO {
     }
 
     public boolean actualizar(Producto p) {
-        String sql = "UPDATE productos SET nombre = ?, descripcion = ?, precio = ?, stock = ?, imagen = ?, id_categoria = ? WHERE id_producto = ?";
-        try (Connection con = Conexion.getConexion();
+        Connection con = Conexion.getConexion();
+        if (con == null) return false;
+
+        String sql = "UPDATE productos SET nombre = ?, descripcion = ?, precio = ?, stock = ?, tallas = ?, imagen = ?, id_categoria = ? WHERE id_producto = ?";
+        try (con;
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, p.getNombre());
             ps.setString(2, p.getDescripcion());
             ps.setDouble(3, p.getPrecio());
             ps.setInt(4, p.getStock());
-            ps.setString(5, p.getImagen());
-            ps.setInt(6, p.getIdCategoria());
-            ps.setInt(7, p.getIdProducto());
+            ps.setString(5, resolveTallas(p.getTallas(), p.getIdCategoria()));
+            ps.setString(6, p.getImagen());
+            ps.setInt(7, p.getIdCategoria());
+            ps.setInt(8, p.getIdProducto());
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
             System.err.println("Error en ProductoDAO.actualizar: " + e.getMessage());
@@ -132,10 +158,13 @@ public class ProductoDAO {
     }
 
     public boolean cambiarEstado(int id, boolean nuevoEstado) {
+        Connection con = Conexion.getConexion();
+        if (con == null) return false;
+
         String sql = "UPDATE productos SET activo = ? WHERE id_producto = ?";
-        try (Connection con = Conexion.getConexion();
+        try (con;
              PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setInt(1, nuevoEstado ? 1 : 0);
+            ps.setBoolean(1, nuevoEstado);
             ps.setInt(2, id);
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
@@ -146,8 +175,11 @@ public class ProductoDAO {
 
     public List<Producto> listarTodosParaAdmin() {
         List<Producto> lista = new ArrayList<>();
+        Connection con = Conexion.getConexion();
+        if (con == null) return lista;
+
         String sql = "SELECT p.*, c.nombre AS categoria FROM productos p LEFT JOIN categorias c ON p.id_categoria = c.id_categoria ORDER BY p.id_producto DESC";
-        try (Connection con = Conexion.getConexion();
+        try (con;
              PreparedStatement ps = con.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
 
@@ -160,6 +192,7 @@ public class ProductoDAO {
                 p.setStock(rs.getInt("stock"));
                 p.setImagen(rs.getString("imagen"));
                 p.setIdCategoria(rs.getInt("id_categoria"));
+                p.setTallas(resolveTallas(rs.getString("tallas"), p.getIdCategoria()));
                 p.setNombreCategoria(rs.getString("categoria"));
                 p.setActivo(rs.getBoolean("activo"));
                 lista.add(p);

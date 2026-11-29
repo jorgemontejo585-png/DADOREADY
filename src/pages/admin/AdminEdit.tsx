@@ -17,6 +17,9 @@ export const AdminEdit: React.FC<AdminEditProps> = ({ productId, navigate }) => 
   const [stock, setStock] = useState(producto ? String(producto.stock) : '0');
   const [imagen, setImagen] = useState(producto?.imagen || '');
   const [idCategoria, setIdCategoria] = useState<number>(producto?.id_categoria || 1);
+  const [tallasText, setTallasText] = useState(
+    producto?.tallas && producto.tallas.length > 0 ? producto.tallas.join(', ') : 'S, M, L, XL'
+  );
   const [errorMsg, setErrorMsg] = useState('');
 
   if (!producto) {
@@ -40,6 +43,11 @@ export const AdminEdit: React.FC<AdminEditProps> = ({ productId, navigate }) => 
       return;
     }
 
+    const tallasList = tallasText
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+
     updateProduct(producto.id_producto, {
       nombre: nombre.trim(),
       descripcion: descripcion.trim(),
@@ -47,6 +55,7 @@ export const AdminEdit: React.FC<AdminEditProps> = ({ productId, navigate }) => 
       stock: isNaN(stockNum) ? 0 : stockNum,
       imagen: imagen.trim(),
       id_categoria: idCategoria,
+      tallas: tallasList.length > 0 ? tallasList : ['Única'],
     });
 
     navigate('admin-products');
@@ -141,6 +150,38 @@ export const AdminEdit: React.FC<AdminEditProps> = ({ productId, navigate }) => 
                 </option>
               ))}
             </select>
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="tallas">Tallas disponibles (separadas por coma)</label>
+            <input
+              type="text"
+              id="tallas"
+              name="tallas"
+              placeholder="S, M, L, XL"
+              value={tallasText}
+              onChange={(e) => setTallasText(e.target.value)}
+            />
+            <div style={{ display: 'flex', gap: '8px', marginTop: '8px', flexWrap: 'wrap' }}>
+              {['S, M, L, XL', '28, 30, 32, 34', 'Única'].map((preset) => (
+                <button
+                  key={preset}
+                  type="button"
+                  onClick={() => setTallasText(preset)}
+                  style={{
+                    fontSize: '11px',
+                    padding: '4px 8px',
+                    borderRadius: '4px',
+                    background: '#191c1f',
+                    color: '#d4af37',
+                    border: '1px solid rgba(212,175,55,0.3)',
+                    cursor: 'pointer',
+                  }}
+                >
+                  {preset}
+                </button>
+              ))}
+            </div>
           </div>
 
           <button type="submit" className="module-btn" style={{ width: '100%' }}>

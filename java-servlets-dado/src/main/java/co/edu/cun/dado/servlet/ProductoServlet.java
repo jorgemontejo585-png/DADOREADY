@@ -92,12 +92,23 @@ public class ProductoServlet extends HttpServlet {
         int stock = Integer.parseInt(request.getParameter("stock"));
         String imagen = request.getParameter("imagen");
         int idCategoria = Integer.parseInt(request.getParameter("id_categoria"));
+        String tallas = request.getParameter("tallas");
+        if (tallas == null || tallas.trim().isEmpty()) {
+            if (idCategoria == 3) {
+                tallas = "28, 30, 32, 34";
+            } else if (idCategoria == 4) {
+                tallas = "Única";
+            } else {
+                tallas = "S, M, L, XL";
+            }
+        }
 
         Producto p = new Producto();
         p.setNombre(nombre);
         p.setDescripcion(descripcion);
         p.setPrecio(precio);
         p.setStock(stock);
+        p.setTallas(tallas.trim());
         p.setImagen(imagen);
         p.setIdCategoria(idCategoria);
 

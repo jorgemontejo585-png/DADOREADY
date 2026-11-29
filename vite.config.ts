@@ -6,11 +6,11 @@ const apiPlugin = (): Plugin => ({
   configureServer(server) {
     // In-memory mock data for the API testing
     const productos = [
-      { id_producto: 1, nombre: 'Camiseta Oversize Negra', descripcion: 'Camiseta oversize 100% algodón, corte urbano.', precio: 69900, stock: 40, id_categoria: 1, categoria: 'Camisetas', activo: 1 },
-      { id_producto: 2, nombre: 'Camiseta Grafiti Blanca', descripcion: 'Estampado exclusivo inspirado en arte urbano.', precio: 79900, stock: 25, id_categoria: 1, categoria: 'Camisetas', activo: 1 },
-      { id_producto: 3, nombre: 'Chaqueta Bomber Verde', descripcion: 'Chaqueta bomber acolchada, resistente al viento.', precio: 199900, stock: 15, id_categoria: 2, categoria: 'Chaquetas', activo: 1 },
-      { id_producto: 4, nombre: 'Jean Cargo Gris', descripcion: 'Jean cargo con bolsillos laterales, fit relajado.', precio: 159900, stock: 30, id_categoria: 3, categoria: 'Pantalones', activo: 1 },
-      { id_producto: 5, nombre: 'Gorra Snapback Coral', descripcion: 'Gorra ajustable con bordado 3D.', precio: 59900, stock: 48, id_categoria: 4, categoria: 'Accesorios', activo: 1 }
+      { id_producto: 1, nombre: 'Camiseta Oversize Negra', descripcion: 'Camiseta oversize 100% algodón, corte urbano.', precio: 69900, stock: 40, tallas: ['S', 'M', 'L', 'XL'], id_categoria: 1, categoria: 'Camisetas', activo: 1 },
+      { id_producto: 2, nombre: 'Camiseta Grafiti Blanca', descripcion: 'Estampado exclusivo inspirado en arte urbano.', precio: 79900, stock: 25, tallas: ['S', 'M', 'L', 'XL'], id_categoria: 1, categoria: 'Camisetas', activo: 1 },
+      { id_producto: 3, nombre: 'Chaqueta Bomber Verde', descripcion: 'Chaqueta bomber acolchada, resistente al viento.', precio: 199900, stock: 15, tallas: ['S', 'M', 'L', 'XL'], id_categoria: 2, categoria: 'Chaquetas', activo: 1 },
+      { id_producto: 4, nombre: 'Jean Cargo Gris', descripcion: 'Jean cargo con bolsillos laterales, fit relajado.', precio: 159900, stock: 30, tallas: ['28', '30', '32', '34'], id_categoria: 3, categoria: 'Pantalones', activo: 1 },
+      { id_producto: 5, nombre: 'Gorra Snapback Coral', descripcion: 'Gorra ajustable con bordado 3D.', precio: 59900, stock: 48, tallas: ['Única'], id_categoria: 4, categoria: 'Accesorios', activo: 1 }
     ];
 
     server.middlewares.use((req, res, next) => {

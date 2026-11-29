@@ -1,5 +1,16 @@
 import { Category, Product, Order, User } from '../types';
 
+export const getDefaultSizesByCategory = (idCategoria: number): string[] => {
+  switch (idCategoria) {
+    case 3:
+      return ['28', '30', '32', '34'];
+    case 4:
+      return ['Única'];
+    default:
+      return ['S', 'M', 'L', 'XL'];
+  }
+};
+
 export const INITIAL_CATEGORIES: Category[] = [
   { id_categoria: 1, nombre: 'Camisetas', descripcion: 'Camisetas urbanas de algodón premium' },
   { id_categoria: 2, nombre: 'Chaquetas', descripcion: 'Chaquetas y abrigos streetwear' },
@@ -17,6 +28,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     imagen: 'https://picsum.photos/seed/box1/600/700',
     id_categoria: 1,
     activo: 1,
+    tallas: ['S', 'M', 'L', 'XL'],
   },
   {
     id_producto: 2,
@@ -27,6 +39,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     imagen: 'https://picsum.photos/seed/box2/600/700',
     id_categoria: 1,
     activo: 1,
+    tallas: ['S', 'M', 'L', 'XL'],
   },
   {
     id_producto: 3,
@@ -37,6 +50,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     imagen: 'https://picsum.photos/seed/box3/600/700',
     id_categoria: 2,
     activo: 1,
+    tallas: ['S', 'M', 'L', 'XL'],
   },
   {
     id_producto: 4,
@@ -47,6 +61,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     imagen: 'https://picsum.photos/seed/box4/600/700',
     id_categoria: 3,
     activo: 1,
+    tallas: ['28', '30', '32', '34'],
   },
   {
     id_producto: 5,
@@ -57,6 +72,7 @@ export const INITIAL_PRODUCTS: Product[] = [
     imagen: 'https://picsum.photos/seed/box5/600/700',
     id_categoria: 4,
     activo: 1,
+    tallas: ['Única'],
   },
 ];
 
@@ -88,6 +104,7 @@ export const INITIAL_ORDERS: Order[] = [
         cantidad: 2,
         precio_unitario: 59900,
         nombre: 'Gorra Snapback Coral',
+        talla: 'Única',
       },
     ],
   },

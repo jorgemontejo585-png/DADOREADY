@@ -36,6 +36,7 @@
                 <thead>
                     <tr>
                         <th>Producto</th>
+                        <th>Talla</th>
                         <th>Precio Unitario</th>
                         <th>Cantidad</th>
                         <th>Subtotal</th>
@@ -43,15 +44,18 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <% for (ItemCarrito item : carrito) { %>
+                    <% for (ItemCarrito item : carrito) {
+                        String tallaItem = item.getTalla() != null ? item.getTalla() : "Única";
+                    %>
                         <tr>
                             <td><%= item.getProducto().getNombre() %></td>
+                            <td><%= tallaItem %></td>
                             <td>$<%= String.format("%,.0f", item.getProducto().getPrecio()) %></td>
                             <td><%= item.getCantidad() %></td>
                             <td>$<%= String.format("%,.0f", item.getSubtotal()) %></td>
                             <td>
                                 <!-- Peticion GET para eliminar item -->
-                                <a href="<%= request.getContextPath() %>/carrito?accion=eliminar&id=<%= item.getProducto().getIdProducto() %>" 
+                                <a href="<%= request.getContextPath() %>/carrito?accion=eliminar&id=<%= item.getProducto().getIdProducto() %>&talla=<%= java.net.URLEncoder.encode(tallaItem, "UTF-8") %>" 
                                    style="color:#b71c1c;text-decoration:none;">Eliminar</a>
                             </td>
                         </tr>

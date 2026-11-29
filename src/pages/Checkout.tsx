@@ -61,6 +61,7 @@ export const Checkout: React.FC<CheckoutProps> = ({ navigate }) => {
         <thead>
           <tr>
             <th>Producto</th>
+            <th>Talla</th>
             <th>Cantidad</th>
             <th>Subtotal</th>
           </tr>
@@ -72,6 +73,7 @@ export const Checkout: React.FC<CheckoutProps> = ({ navigate }) => {
             return (
               <tr key={item.id_carrito_detalle}>
                 <td>{product.nombre}</td>
+                <td>{item.talla || (product.tallas && product.tallas[0]) || 'Única'}</td>
                 <td>{item.cantidad}</td>
                 <td>${formatPrice(item.subtotal)}</td>
               </tr>
